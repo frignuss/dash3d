@@ -1,0 +1,11 @@
+# Neon Dash 3D - Robots.txt
+# Bu dosya arama motorlarına sitenizin nasıl taranacağını söyler
+
+User-agent: *
+Allow: /
+
+# Sitemap Konumu
+Sitemap: https://neondash3d.pro/sitemap.xml
+
+# Taranmasını istemediğiniz dosyalar (varsa)
+Disallow: /api.php

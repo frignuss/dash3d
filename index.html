@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="screen-orientation" content="landscape">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="google-site-verification" content="vLcAWZ3T0E1dnUlAHylF0-4nfSnD8SCBCuTCs-7mG54" />
+    <title>Neon Dash 3D - Cyberpunk Runner</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* DUEL LOBBY STYLES */
+        .duel-lobby-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .duel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            color: #ff0055;
+            text-align: center;
+            margin: 0 0 30px 0;
+            text-shadow: 0 0 20px #ff0055;
+            letter-spacing: 5px;
+        }
+
+        .players-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+            gap: 30px;
+        }
+
+        .player-box {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .player-box.ready {
+            border-color: #00ff00;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+        }
+
+        .player-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+
+        .player-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: #00ffff;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .player-status {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            color: #ffdd00;
+            padding: 10px;
+            background: rgba(255, 221, 0, 0.1);
+            border-radius: 5px;
+        }
+
+        .vs-divider {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            color: #ff0055;
+            font-weight: 900;
+            text-shadow: 0 0 20px #ff0055;
+        }
+
+        .lobby-status {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: #fff;
+            text-align: center;
+            margin: 30px 0;
+            padding: 15px;
+            background: rgba(255, 0, 85, 0.2);
+            border: 2px solid #ff0055;
+            border-radius: 10px;
+        }
+
+        .link-container {
+            margin: 30px 0;
+        }
+
+        .link-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            color: #00ffff;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .link-box {
+            background: #000;
+            border: 2px solid #00ffff;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #00ffff;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 5px;
+            word-break: break-all;
+            transition: all 0.3s;
+        }
+
+        .link-box:hover {
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .lobby-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .lobby-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            padding: 15px 50px;
+            border: 3px solid;
+            background: transparent;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            border-radius: 5px;
+        }
+
+        .ready-btn {
+            border-color: #00ff00;
+            color: #00ff00;
+        }
+
+        .ready-btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 30px #00ff00;
+        }
+
+        .cancel-btn {
+            border-color: #ff0055;
+            color: #ff0055;
+        }
+
+        .cancel-btn:hover {
+            background: #ff0055;
+            color: #fff;
+            box-shadow: 0 0 30px #ff0055;
+        }
+
+        /* ===== MOBILE ORIENTATION OVERLAY ===== */
+        #orientation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #050510 0%, #0a0a20 100%);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .rotate-phone-icon {
+            width: 120px;
+            height: 120px;
+            border: 4px solid #00ffff;
+            border-radius: 20px;
+            position: relative;
+            animation: rotatePhone 2s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .rotate-phone-icon::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 60px;
+            border: 3px solid #00ffff;
+            border-radius: 5px;
+        }
+
+        .rotate-phone-icon::after {
+            content: '↻';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            font-size: 40px;
+            color: #ff0055;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes rotatePhone {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            50% {
+                transform: rotate(90deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        .rotate-text {
+            font-family: 'Orbitron', sans-serif;
+            color: #00ffff;
+            font-size: 24px;
+            margin-top: 40px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+            letter-spacing: 3px;
+        }
+
+        .rotate-subtext {
+            font-family: 'Rajdhani', sans-serif;
+            color: #aaa;
+            font-size: 16px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* ===== MOBILE TOUCH CONTROLS ===== */
+        #mobile-controls {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .touch-zone {
+            position: absolute;
+            pointer-events: auto;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .touch-zone.active {
+            opacity: 0.15;
+        }
+
+        #touch-left {
+            left: 0;
+            top: 0;
+            width: 33%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0, 255, 255, 0.3), transparent);
+        }
+
+        #touch-right {
+            right: 0;
+            top: 0;
+            width: 33%;
+            height: 100%;
+            background: linear-gradient(270deg, rgba(0, 255, 255, 0.3), transparent);
+        }
+
+        #touch-jump {
+            left: 33%;
+            top: 0;
+            width: 34%;
+            height: 100%;
+            background: radial-gradient(circle at center 70%, rgba(255, 0, 85, 0.3), transparent 70%);
+        }
+
+        /* Mobile visual feedback */
+        .swipe-indicator {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 60px;
+            color: rgba(0, 255, 255, 0.8);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 60;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        #swipe-left-indicator {
+            left: 30px;
+        }
+
+        #swipe-right-indicator {
+            right: 30px;
+        }
+
+        @keyframes swipeLeft {
+            0% {
+                opacity: 0;
+                transform: translateY(-50%) translateX(20px);
+            }
+
+            30% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-50%) translateX(-30px);
+            }
+        }
+
+        @keyframes swipeRight {
+            0% {
+                opacity: 0;
+                transform: translateY(-50%) translateX(-20px);
+            }
+
+            30% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-50%) translateX(30px);
+            }
+        }
+
+        .swipe-left-anim {
+            animation: swipeLeft 0.4s ease-out forwards;
+        }
+
+        .swipe-right-anim {
+            animation: swipeRight 0.4s ease-out forwards;
+        }
+
+        /* Jump indicator */
+        #jump-indicator {
+            position: fixed;
+            bottom: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 50px;
+            color: rgba(255, 0, 85, 0.8);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 60;
+            text-shadow: 0 0 20px rgba(255, 0, 85, 0.8);
+        }
+
+        @keyframes jumpPulse {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(0) scale(0.8);
+            }
+
+            30% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(-10px) scale(1.1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-40px) scale(0.9);
+            }
+        }
+
+        .jump-anim {
+            animation: jumpPulse 0.4s ease-out forwards;
+        }
+
+        /* Mobile menu adjustments */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .menu-layout {
+                flex-direction: row !important;
+                justify-content: center;
+                gap: 30px;
+            }
+
+            .leaderboard-panel {
+                max-height: 80vh;
+                overflow-y: auto;
+            }
+
+            #start-screen h1 {
+                font-size: 32px !important;
+            }
+
+            .cyber-btn {
+                padding: 10px 30px !important;
+                font-size: 14px !important;
+            }
+        }
+
+        @media (max-width: 900px) and (orientation: portrait) {
+            #orientation-overlay {
+                display: flex !important;
+            }
+        }
+
+        /* Prevent text selection on mobile */
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        input,
+        textarea {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mobile Orientation Overlay -->
+    <div id="orientation-overlay">
+        <div class="rotate-phone-icon"></div>
+        <div class="rotate-text">ROTATE YOUR PHONE</div>
+        <div class="rotate-subtext">Play in landscape mode for the best experience</div>
+    </div>
+
+    <!-- Mobile Touch Control Indicators -->
+    <div id="mobile-controls">
+        <div id="touch-left" class="touch-zone"></div>
+        <div id="touch-jump" class="touch-zone"></div>
+        <div id="touch-right" class="touch-zone"></div>
+    </div>
+    <div id="swipe-left-indicator" class="swipe-indicator">◀</div>
+    <div id="swipe-right-indicator" class="swipe-indicator">▶</div>
+    <div id="jump-indicator">▲</div>
+
+    <!-- UI Overlay -->
+    <div id="ui-container">
+        <div id="score-board">SCORE: <span id="score">0</span></div>
+
+        <!-- Main Menu -->
+        <div id="start-screen">
+            <div class="menu-layout">
+                <!-- Left Panel: Leaderboard -->
+                <div class="leaderboard-panel">
+                    <h2>TOP PILOTS</h2>
+                    <ul id="leaderboard-list">
+                        <li>Loading...</li>
+                    </ul>
+                </div>
+
+                <!-- Right Panel: Game Controls -->
+                <div class="main-controls">
+                    <h1 class="glitch-text" data-text="NEON DASH">NEON DASH</h1>
+
+                    <div class="input-group">
+                        <input type="text" id="nickname" placeholder="ENTER PILOT NAME" maxlength="12" value="GUEST">
+                    </div>
+
+                    <button id="start-btn-main" class="cyber-btn">ENGAGE</button>
+                    <button id="campaign-btn" class="cyber-btn"
+                        style="margin-top: 15px; border-color: #ffdd00; color: #ffdd00;"
+                        onclick="window.location.href='campaign.html'">CAMPAIGN MODE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Duel Lobby -->
+        <div id="duel-lobby" style="display: none;">
+            <div class="duel-lobby-container">
+                <h2 class="duel-title">DUEL ARENA</h2>
+
+                <div class="players-container">
+                    <!-- Player 1 -->
+                    <div class="player-box player-1" id="player-1-box">
+                        <div class="player-icon">👤</div>
+                        <div class="player-label">YOU</div>
+                        <div class="player-status" id="p1-status">WAITING</div>
+                    </div>
+
+                    <div class="vs-divider">VS</div>
+
+                    <!-- Player 2 -->
+                    <div class="player-box player-2" id="player-2-box">
+                        <div class="player-icon">👤</div>
+                        <div class="player-label">OPPONENT</div>
+                        <div class="player-status" id="p2-status">SEARCHING...</div>
+                    </div>
+                </div>
+
+                <div class="lobby-status" id="duel-status">GENERATING LINK...</div>
+
+                <div class="link-container">
+                    <div class="link-label">INVITE LINK:</div>
+                    <div class="link-box" id="duel-link-box" title="Click to copy">...</div>
+                </div>
+
+                <div class="lobby-buttons">
+                    <button id="duel-ready-btn" class="lobby-btn ready-btn">READY</button>
+                    <button id="cancel-duel-btn" class="lobby-btn cancel-btn">LEAVE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Countdown Overlay -->
+        <div id="countdown-overlay" class="hidden">
+            <h1 id="countdown-text">3</h1>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="hidden">
+            <h1 class="danger-text">CRASHED!</h1>
+            <p>FINAL SCORE: <span id="final-score">0</span></p>
+            <div class="btn-row">
+                <button id="restart-btn" class="cyber-btn">TRY AGAIN</button>
+                <button id="menu-btn" class="cyber-btn">MAIN MENU</button>
+            </div>
+        </div>
+
+        <!-- Hype Text Overlay -->
+        <div id="hype-container"></div>
+    </div>
+
+    <!-- Game Canvas Container -->
+    <div id="game-container"></div>
+
+    <!-- Main Game Logic -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="game.js"></script>
+</body>
+
+</html>
